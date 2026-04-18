@@ -1,188 +1,61 @@
-# 🏏 IPL Win Probability Predictor
+# 🏏 IPL Win Probability Predictor v2.0
 
-### *(Explainable, Human-Centric Analytics using NumPy)*
+> An explainable, resource-based match outcome predictor for the Indian Premier League.
 
----
+This project delivers a sophisticated win probability engine that models cricket chases using human-like reasoning. Unlike black-box ML models, this predictor uses dynamic heuristics based on pressure, momentum, and resource availability to provide transparent and live match states.
 
-## Project Summary
+## ✨ Key Features
 
-This project explores **how a human analyst reasons about an IPL run chase** and converts that reasoning into a **clear, explainable probability model** using only Python and NumPy.
+- **🎯 Resource-Heavy Logic**: Weighs wickets and remaining balls heavily to capture the volatility of T20 cricket.
+- **📈 Dynamic Phase Weighting**: Higher stakes in the "Death Overs" (last 5) amplify the impact of every run and delivery.
+- **⚡ Momentum Tracking**: Analyzes the ratio of Current Run Rate (CRR) vs. Required Run Rate (RRR).
+- **🛡️ Edge-Case Safe**: Robustly handles match endings, "all-out" scenarios, and zero-ball conditions.
+- **🔍 Explainable API**: Includes a `verbose` mode that exposes the internal indices (Pressure, Resource Balance, Momentum).
 
-Rather than relying on machine learning libraries or opaque models, the predictor is built on **domain logic**, **mathematical intuition**, and **transparent calculations**. Every output can be traced back to a human-understandable decision.
+## 🚀 Quick Start
 
-The project prioritizes **clarity over complexity**.
+### Installation
 
----
-
-## Motivation
-
-In many beginner data science projects, prediction is treated as a black box:
-
-* Import a library
-* Train a model
-* Trust the output
-
-This project intentionally avoids that approach.
-
-Instead, it asks a more fundamental question:
-
-> *How would a human analyst assess win probability ball-by-ball during a chase?*
-
-The answer becomes the model.
-
----
-
-## Problem Definition
-
-Given a **20-over IPL chase**, estimate the **probability of the batting team winning** based on the current match situation.
-
-The output includes:
-
-* A **win probability percentage**
-* A **qualitative match state** (e.g. Balanced, Under Pressure)
-* Supporting indicators such as pressure and phase
-
----
-
-## Inputs Used
-
-Each match situation is represented by the following variables:
-
-| Variable          | Meaning                     |
-| ----------------- | --------------------------- |
-| Runs Required     | Remaining runs to win       |
-| Balls Remaining   | Balls left in the innings   |
-| Wickets Remaining | Batting resources available |
-| Required Run Rate | Chase pressure indicator    |
-| Current Run Rate  | Momentum indicator          |
-
-These inputs are deliberately chosen to avoid redundancy and to reflect real cricket decision-making.
-
----
-
-## Analytical Thinking Behind the Model
-
-### 1. Match Phases Matter
-
-An IPL chase behaves differently at different stages:
-
-* Early overs allow recovery
-* Middle overs stabilize the game
-* Death overs amplify pressure
-
-The model adjusts its sensitivity based on the **phase of the match**, rather than treating all balls equally.
-
----
-
-### 2. Pressure Is Not Linear
-
-Pressure increases rapidly when:
-
-* Required run rate rises
-* Balls remaining decrease
-* Wickets fall
-
-The project introduces a **Pressure Index** to represent this compounding effect.
-
----
-
-### 3. Momentum Influences Confidence
-
-If the batting team’s current scoring rate is **higher than the required rate**, confidence increases. The model captures this through a **momentum factor**.
-
----
-
-## Core Logic Overview
-
-The predictor combines:
-
-* Resource availability (balls, wickets)
-* Chase difficulty (runs required, RRR)
-* Match context (phase)
-* Game flow (momentum)
-
-These components are merged into a single **win score**, which is then converted into a bounded probability.
-
-The probability is intentionally capped between 0 and 100 to reflect the inherent uncertainty of sport.
-
----
-
-## Sample Output
-
-```
-{
-  'Win Probability (%)': 68.9,
-  'Match State': 'Slightly Favourable',
-  'Pressure Index': 1.34,
-  'Phase Weight': 1.3
-}
+```bash
+pip install numpy pytest
 ```
 
-The output is designed to be **interpretable**, not just predictive.
+### Usage
+
+```python
+from ipl_score_predictor import predict_win_probability
+
+# 40 runs needed from 30 balls, 7 wickets in hand
+result = predict_win_probability(
+    runs_required=40,
+    balls_remaining=30,
+    wickets_remaining=7,
+    target=180,
+    current_run_rate=8.5,
+    verbose=True
+)
+
+print(f"Probability: {result['Win Probability (%)']}%")
+print(f"Match State: {result['Match State']}")
+```
+
+## 🧪 Testing
+
+The project includes a comprehensive suite of unit tests covering typical match scenarios and edge cases.
+
+```bash
+pytest test_predictor.py
+```
+
+## 🧠 How it Works
+
+The predictor calculates an internal `win_score` based on three primary factors:
+
+1.  **Resource Score**: `(Wickets / 10 * 0.75) + (Balls / 120 * 0.25)`
+2.  **Pressure Index**: Adjusted for `RRR` and approaching innings closure.
+3.  **Momentum Bonus**: Rewarding teams maintaining a `CRR` above the `RRR`.
+
+The result is then normalized through a **Phase Intense Weighting** system to reflect the increasing tension of the match.
 
 ---
-
-## Why This Project Uses Only NumPy
-
-NumPy was chosen intentionally to:
-
-* Keep all math explicit
-* Avoid hidden abstractions
-* Encourage understanding of data flow
-* Strengthen core Python fundamentals
-
-The project does not aim to compete with professional prediction systems. It aims to **demonstrate analytical thinking**.
-
----
-
-## Limitations
-
-* Uses simplified logic and synthetic scenarios
-* Does not incorporate player-specific skill levels
-* Does not use historical ball-by-ball IPL data
-* Not suitable for real-world betting or forecasting
-
-These limitations are accepted by design.
-
----
-
-## Learning Outcomes
-
-Through this project, I learned:
-
-* How to translate real-world reasoning into quantitative logic
-* The importance of feature selection over algorithms
-* How pressure and momentum shape outcomes
-* Why explainability matters more than model complexity
-* How to communicate technical reasoning clearly
-
----
-
-## Potential Enhancements
-
-* Introduce team strength coefficients
-* Add player impact adjustments
-* Plot probability progression over time
-* Compare predicted vs actual outcomes
-* Extend logic into a simple CLI or dashboard
-
----
-
-## Intended Audience
-
-This project is intended for:
-
-* Aspiring Data Analysts
-* Python learners focused on logic
-* Sports analytics enthusiasts
-* Interviewers evaluating reasoning ability
-
----
-
-## Closing Thoughts
-
-This project reflects a belief that **good analytics starts with good thinking**.
-
-Before optimizing models or adding complexity, it is essential to understand the problem deeply and explain solutions clearly.
-
-That philosophy guided every decision in this project.
+*Developed as a demonstration for DevCure Autonomous QA Platform.*
